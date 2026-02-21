@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code Kurs — Vibelabs</title>
+<meta name="description" content="The complete Claude Code workshop guide by Simon at Vibelabs, Oslo. Plain English. Good questions. Real results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;0,9..144,900;1,9..144,400&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#faf9f7;
+  --bg-raised:#ffffff;
+  --bg-surface:#f0eeeb;
+  --text:#1a1a1a;
+  --text-body:#3d3d3d;
+  --text-dim:#7a7a7a;
+  --text-faint:#b0b0b0;
+  --accent:#4338ca;
+  --accent-bright:#5b50e6;
+  --accent-soft:rgba(67,56,202,0.08);
+  --accent-glow:rgba(67,56,202,0.04);
+  --coral:#f97316;
+  --coral-soft:rgba(249,115,22,0.08);
+  --coral-border:rgba(249,115,22,0.25);
+  --green:#5cb85c;
+  --green-bg:rgba(92,184,92,0.06);
+  --red:#d9534f;
+  --red-bg:rgba(217,83,79,0.06);
+  --blue:#5bc0de;
+  --blue-bg:rgba(91,192,222,0.06);
+  --purple:#a98eda;
+  --purple-bg:rgba(169,142,218,0.05);
+  --border:#e5e3df;
+  --border-light:#d4d1cc;
+  --font-display:'Fraunces',serif;
+  --font-body:'Instrument Sans',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --max-w:780px;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text-body);
+  font-size:16.5px;
+  line-height:1.75;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(ellipse at 15% 10%,rgba(67,56,202,.08),transparent 50%),
+    radial-gradient(ellipse at 85% 5%,rgba(249,115,22,.05),transparent 40%),
+    radial-gradient(ellipse at 50% 90%,rgba(67,56,202,.03),transparent 45%);
+}
+
+/* ─── Progress bar ─── */
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--coral));z-index:1001;transition:width .08s linear}
+
+/* ─── Navigation ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:0 clamp(16px,4vw,48px);height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(250,249,247,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:2px solid transparent;transition:border-image .3s, border-color .3s;
+}
+nav.scrolled{
+  border-bottom:2px solid transparent;
+  border-image:linear-gradient(90deg,var(--accent),var(--coral),transparent) 1;
+}
+.brand{font-family:var(--font-display);font-weight:700;font-size:.95rem;color:#1a1a1a;letter-spacing:-.01em}
+.brand em{font-style:normal;color:var(--accent)}
+.nav-links{display:flex;gap:4px;list-style:none}
+.nav-links a{
+  font-family:var(--font-body);font-size:.75rem;color:var(--text-dim);font-weight:500;
+  text-decoration:none;padding:6px 10px;border-radius:5px;
+  transition:all .2s;letter-spacing:.01em;
+}
+.nav-links a:hover,.nav-links a.active{color:var(--accent);background:var(--accent-soft)}
+.nav-toggle{display:none;background:none;border:1px solid var(--border);border-radius:5px;color:var(--text-dim);padding:4px 10px;font-family:var(--font-mono);font-size:.7rem;cursor:pointer}
+
+/* ─── Floating minimap with permanent labels ─── */
+.minimap{
+  position:fixed;right:clamp(12px,2.5vw,32px);top:50%;transform:translateY(-50%);
+  z-index:900;display:flex;flex-direction:column;gap:2px;
+}
+.minimap-item{
+  display:flex;align-items:center;gap:10px;cursor:pointer;
+  padding:6px 8px 6px 0;flex-direction:row-reverse;
+}
+.minimap-item .pip{
+  width:8px;height:8px;border-radius:50%;background:var(--text-faint);
+  transition:all .3s var(--ease);flex-shrink:0;
+}
+.minimap-item.active .pip{
+  background:var(--accent);box-shadow:0 0 12px rgba(67,56,202,.5);transform:scale(1.5);
+}
+.minimap-item .pip-label{
+  font-family:var(--font-mono);font-size:.55rem;color:var(--text-faint);
+  white-space:nowrap;transition:all .25s var(--ease);
+  letter-spacing:.02em;text-transform:uppercase;
+  max-width:0;overflow:hidden;opacity:0;
+}
+.minimap-item.active .pip-label{
+  color:var(--accent);font-weight:600;
+  max-width:140px;opacity:1;
+}
+.minimap:hover .pip-label{
+  max-width:140px;opacity:1;
+}
+
+/* ─── Wrapper ─── */
+.wrap{max-width:var(--max-w);margin:0 auto;padding:0 clamp(16px,5vw,32px)}
+
+/* ─── Hero ─── */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(80px,14vh,160px) 0;position:relative;
+}
+
+/* Hero terminal illustration */
+.hero-visual{
+  position:absolute;right:-60px;top:50%;transform:translateY(-50%);
+  width:340px;height:280px;opacity:.12;pointer-events:none;
+  z-index:0;
+}
+.hero-visual .hv-window{
+  width:100%;height:100%;border-radius:16px;border:2px solid var(--accent);
+  position:relative;overflow:hidden;
+}
+.hero-visual .hv-bar{
+  height:28px;background:var(--accent);display:flex;align-items:center;gap:6px;padding:0 12px;
+}
+.hero-visual .hv-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}
+.hero-visual .hv-lines{padding:16px;display:flex;flex-direction:column;gap:8px}
+.hero-visual .hv-line{height:3px;border-radius:2px;background:var(--accent)}
+.hero-visual .hv-line:nth-child(1){width:60%}
+.hero-visual .hv-line:nth-child(2){width:85%}
+.hero-visual .hv-line:nth-child(3){width:45%}
+.hero-visual .hv-line:nth-child(4){width:72%}
+.hero-visual .hv-line:nth-child(5){width:55%;background:var(--coral)}
+.hero-visual .hv-line:nth-child(6){width:90%}
+.hero-visual .hv-line:nth-child(7){width:38%}
+.hero-visual .hv-cursor{
+  display:inline-block;width:8px;height:16px;background:var(--coral);
+  border-radius:1px;margin-top:4px;animation:blink-cursor 1s step-end infinite;
+}
+@keyframes blink-cursor{0%,100%{opacity:1}50%{opacity:0}}
+
+/* Gradient orb behind hero */
+.hero::before{
+  content:'';position:absolute;
+  width:500px;height:500px;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(67,56,202,.08) 0%,rgba(249,115,22,.04) 40%,transparent 70%);
+  border-radius:50%;pointer-events:none;z-index:0;
+  filter:blur(40px);
+}
+.hero > *{position:relative;z-index:1}
+
+.hero .eyebrow{
+  font-family:var(--font-mono);font-size:.7rem;color:var(--accent);
+  text-transform:uppercase;letter-spacing:.18em;margin-bottom:20px;
+}
+.hero h1{
+  font-family:var(--font-display);font-size:clamp(3rem,7.5vw,5.8rem);
+  font-weight:800;line-height:.95;letter-spacing:-.04em;
+  color:var(--text);margin-bottom:20px;
+  font-variation-settings:'opsz' 144;
+}
+.hero h1 em{font-style:italic;color:var(--accent);font-weight:400;font-variation-settings:'opsz' 40}
+.hero .sub{color:var(--text-dim);font-size:.95rem;margin-bottom:40px;font-weight:400}
+.hero .manifesto{
+  max-width:600px;padding:28px 32px;
+  background:var(--bg-raised);border:1px solid var(--border);border-radius:12px;
+  font-size:1rem;line-height:1.8;color:var(--text);
+  font-style:italic;font-weight:300;position:relative;
+}
+.hero .manifesto::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(to bottom,var(--accent),var(--coral));border-radius:3px 0 0 3px;
+}
+.hero .scroll-cue{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:var(--text-faint);font-family:var(--font-mono);font-size:.6rem;
+  letter-spacing:.12em;text-transform:uppercase;animation:drift 2.5s ease infinite;
+}
+.hero .scroll-cue span{width:1px;height:28px;background:linear-gradient(to bottom,var(--accent),transparent)}
+@keyframes drift{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
+
+/* ─── Chapters ─── */
+.chapter{border-top:1px solid var(--border);position:relative}
+.chapter-head{
+  display:flex;align-items:center;gap:16px;padding:28px 0;cursor:pointer;
+  user-select:none;transition:opacity .2s;
+}
+.chapter-head:hover{opacity:.8}
+.chapter-num{
+  font-family:var(--font-display);font-weight:900;font-size:2rem;
+  color:var(--accent);opacity:1;flex-shrink:0;min-width:44px;
+  font-variation-settings:'opsz' 72;
+  line-height:1;
+}
+.chapter-title{
+  font-family:var(--font-display);font-weight:700;font-size:clamp(1.3rem,3vw,1.7rem);
+  color:var(--text);letter-spacing:-.02em;flex:1;line-height:1.2;
+}
+.chapter-chevron{
+  color:var(--text-faint);font-size:1.2rem;transition:transform .3s var(--ease);flex-shrink:0;
+}
+.chapter.open .chapter-chevron{transform:rotate(180deg)}
+.chapter-body{overflow:hidden;transition:height .4s var(--ease);height:0}
+.chapter-body.measuring{height:auto;position:absolute;visibility:hidden}
+.chapter-inner{padding:0 0 40px 56px}
+
+/* Ghost numbers disabled */
+.chapter::before{display:none}
+.chapter-head,.chapter-body{position:relative;z-index:1}
+
+/* ─── Section content ─── */
+.chapter-inner h3{
+  font-family:var(--font-display);font-weight:600;font-size:1.15rem;
+  color:var(--text);margin:32px 0 12px;letter-spacing:-.01em;line-height:1.3;
+}
+.chapter-inner p{margin-bottom:16px;font-weight:400}
+.chapter-inner ul,.chapter-inner ol{margin-bottom:16px;padding-left:0;list-style:none}
+.chapter-inner li{padding:5px 0 5px 22px;position:relative;font-weight:400}
+.chapter-inner ul li::before{content:'\203A';position:absolute;left:4px;color:var(--accent);font-family:var(--font-mono);font-weight:600}
+.chapter-inner ol{counter-reset:li}
+.chapter-inner ol li{counter-increment:li}
+.chapter-inner ol li::before{content:counter(li);position:absolute;left:0;color:var(--accent);font-family:var(--font-mono);font-size:.8rem;font-weight:600}
+.chapter-inner strong{color:var(--text);font-weight:600}
+.chapter-inner em{font-style:italic;color:var(--text)}
+kbd{
+  font-family:var(--font-mono);font-size:.75rem;
+  background:var(--bg-surface);border:1px solid var(--border-light);
+  border-radius:4px;padding:1px 7px;color:var(--text);white-space:nowrap;
+  box-shadow:0 1px 0 var(--border-light);
+}
+
+/* ─── Terminal blocks ─── */
+.terminal{background:#1e1e2e !important;color:#cdd6f4 !important;border:1px solid var(--border);border-radius:10px;margin:20px 0;overflow:hidden;position:relative}
+.terminal-bar{display:flex;align-items:center;gap:7px;padding:9px 14px;background:#181825;border-bottom:1px solid rgba(255,255,255,.06)}
+.terminal-bar .d{width:9px;height:9px;border-radius:50%}
+.terminal-bar .d:nth-child(1){background:#ff5f57}
+.terminal-bar .d:nth-child(2){background:#febc2e}
+.terminal-bar .d:nth-child(3){background:#28c840}
+.terminal-bar .label{font-family:var(--font-mono);font-size:.65rem;color:var(--text-faint);margin-left:8px;flex:1}
+.terminal .copy-btn{
+  position:absolute;top:8px;right:10px;
+  font-family:var(--font-mono);font-size:.6rem;color:var(--text-faint);
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:4px;
+  padding:3px 8px;cursor:pointer;transition:all .2s;z-index:2;
+}
+.terminal .copy-btn:hover{color:var(--coral);border-color:var(--coral)}
+.terminal .copy-btn.copied{color:var(--green);border-color:var(--green)}
+.terminal pre{padding:16px;font-family:var(--font-mono);font-size:.83rem;line-height:1.7;color:#cdd6f4;overflow-x:auto}
+.terminal pre .prompt{color:var(--green);user-select:none}
+.terminal pre .comment{color:#6c7086;font-style:italic}
+
+/* ─── Prompt examples ─── */
+.prompt-ex{
+  background:var(--bg-raised);border-left:3px solid var(--green);border-radius:0 8px 8px 0;
+  padding:14px 20px;margin:18px 0;font-family:var(--font-mono);font-size:.83rem;color:var(--text);line-height:1.6;
+}
+.prompt-ex::before{content:'prompt';display:block;font-size:.55rem;text-transform:uppercase;letter-spacing:.14em;color:var(--green);margin-bottom:6px}
+
+/* ─── Principles ─── */
+.principles{margin:20px 0}
+.principle{display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--border)}
+.principle:last-child{border:none}
+.principle .pnum{font-family:var(--font-display);font-weight:800;font-size:1.5rem;color:var(--accent);opacity:.6;flex-shrink:0;width:28px;font-variation-settings:'opsz' 72}
+.principle .ptxt{font-weight:400}
+.principle .ptxt strong{color:var(--text);font-weight:600}
+
+/* ─── Callouts ─── */
+.callout{background:var(--bg-raised);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin:24px 0}
+.callout::before{content:attr(data-label);font-family:var(--font-mono);font-size:.6rem;text-transform:uppercase;letter-spacing:.12em;display:block;margin-bottom:10px}
+.callout p{margin-bottom:0}
+.callout.insight{border-color:rgba(91,192,222,.25)}.callout.insight::before{color:var(--blue)}
+.callout.tip{border-color:var(--coral-border);background:var(--coral-soft)}.callout.tip::before{color:var(--coral)}
+.callout.story{border-color:rgba(169,142,218,.2)}.callout.story::before{color:var(--purple)}
+
+/* ─── Comparison ─── */
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.comp-bad,.comp-good{padding:16px 18px;border-radius:8px;font-size:.9rem}
+.comp-bad{background:var(--red-bg);border:1px solid rgba(217,83,79,.2)}
+.comp-good{background:var(--green-bg);border:1px solid rgba(92,184,92,.2)}
+.comp-label{font-family:var(--font-mono);font-size:.6rem;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px;display:block}
+.comp-bad .comp-label{color:var(--red)}.comp-good .comp-label{color:var(--green)}
+.comp-bad p,.comp-good p{margin:0;color:var(--text-body)}
+
+/* ─── Checklist ─── */
+.checklist{margin:16px 0;list-style:none;padding:0}
+.checklist li{padding:8px 0 8px 32px;position:relative;cursor:pointer;transition:opacity .2s}
+.checklist li::before{display:none}
+.checklist input[type=checkbox]{
+  position:absolute;left:0;top:10px;width:18px;height:18px;
+  accent-color:var(--accent);cursor:pointer;
+}
+.checklist li.checked{opacity:.5;text-decoration:line-through}
+
+/* ─── Tables ─── */
+.table-wrap{margin:20px 0;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.87rem}
+thead{background:var(--bg-surface)}
+th{font-family:var(--font-mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);text-align:left;padding:10px 16px;font-weight:500}
+td{padding:10px 16px;border-top:1px solid var(--border);color:var(--text-body);font-weight:400}
+td:first-child{font-family:var(--font-mono);color:var(--text);font-size:.82rem}
+tr:hover td{background:rgba(67,56,202,.02)}
+
+/* ─── Flow steps ─── */
+.flow{display:flex;align-items:center;gap:0;margin:24px 0;flex-wrap:wrap}
+.flow-step{background:var(--bg-raised);border:1px solid var(--border);border-radius:7px;padding:10px 16px;font-family:var(--font-mono);font-size:.78rem;color:var(--text)}
+.flow-arrow{color:var(--accent);font-size:1rem;padding:0 6px}
+
+/* ─── Env cards ─── */
+.env-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:20px 0}
+.env-card{background:var(--bg-raised);border:1px solid var(--border);border-radius:8px;padding:16px;transition:all .25s var(--ease)}
+.env-card:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(67,56,202,.08)}
+.env-card .ename{font-family:var(--font-display);font-weight:600;font-size:.9rem;color:var(--text);margin-bottom:4px}
+.env-card .edesc{font-size:.78rem;color:var(--text-faint);font-weight:400}
+
+/* ─── Idea cards ─── */
+.idea-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:24px 0}
+.idea-card{
+  background:var(--bg-raised);border:1px solid var(--border);border-radius:8px;
+  padding:20px;transition:all .25s var(--ease);cursor:default;
+}
+.idea-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(67,56,202,.1)}
+.idea-card .iname{font-family:var(--font-display);font-weight:600;font-size:.9rem;color:var(--text)}
+
+/* ─── Footer ─── */
+footer{padding:60px 0 32px;border-top:1px solid var(--border);text-align:center}
+footer .flogo{font-family:var(--font-display);font-weight:700;font-size:1.1rem;color:var(--text);margin-bottom:8px}
+footer .flogo em{font-style:normal;color:var(--accent)}
+footer p{color:var(--text-faint);font-size:.82rem}
+footer a{color:var(--accent);text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+/* ─── All elements visible immediately ─── */
+.reveal{opacity:1;transform:translateY(0)}
+
+/* ─── Tablet (≤900px) ─── */
+@media(max-width:900px){
+  .nav-links{display:none!important}
+  .nav-toggle{display:block}
+  .nav-links.open{
+    display:flex!important;position:fixed;top:56px;left:0;right:0;
+    height:calc(100dvh - 56px);height:calc(100vh - 56px);
+    background:rgba(250,249,247,.98);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    flex-direction:column;padding:16px 24px;z-index:999;
+    overflow-y:auto;gap:2px;
+  }
+  .nav-links.open a{
+    font-size:.95rem;padding:14px 16px;border-radius:8px;display:block;
+    border-bottom:1px solid var(--border);
+  }
+  .nav-links.open li:last-child a{border-bottom:none}
+  .minimap{display:none}
+  .chapter-inner{padding-left:0}
+  .comparison{grid-template-columns:1fr}
+  .flow{flex-direction:column;align-items:stretch}
+  .flow-step{text-align:center}
+  .flow-arrow{transform:rotate(90deg);padding:4px 0;text-align:center}
+  .hero-visual{display:none}
+  .hero .manifesto{padding:22px 24px}
+  .principle{gap:12px}
+  .principle .pnum{font-size:1.2rem;width:22px}
+}
+
+/* ─── Mobile (≤600px) ─── */
+@media(max-width:600px){
+  body{font-size:15.5px;line-height:1.7}
+  .wrap{padding:0 16px}
+
+  /* Hero */
+  .hero{min-height:auto;padding:90px 0 48px}
+  .hero h1{font-size:clamp(2.4rem,11vw,3.4rem);margin-bottom:14px}
+  .hero .eyebrow{font-size:.6rem;margin-bottom:14px}
+  .hero .sub{font-size:.88rem;margin-bottom:28px}
+  .hero .manifesto{padding:18px 20px;font-size:.92rem;line-height:1.7}
+  .hero .scroll-cue{display:none}
+  .hero::before{width:300px;height:300px;filter:blur(30px)}
+
+  /* Nav */
+  nav{padding:0 16px;height:52px}
+  .brand{font-size:.88rem}
+  .nav-toggle{font-size:.72rem;padding:6px 12px}
+  .nav-links.open{padding:12px 16px;top:52px;height:calc(100dvh - 52px);height:calc(100vh - 52px)}
+  .nav-links.open a{font-size:.9rem;padding:13px 14px}
+  #progress{height:2px}
+
+  /* Chapters */
+  .chapter-head{padding:22px 0;gap:12px}
+  .chapter-num{font-size:1.5rem;min-width:36px}
+  .chapter-title{font-size:1.15rem}
+  .chapter-chevron{font-size:1rem}
+  .chapter-inner{padding:0 0 32px 0}
+  .chapter-inner h3{font-size:1.05rem;margin:24px 0 10px}
+  .chapter-inner p{font-size:.93rem}
+
+  /* Terminal */
+  .terminal{margin:16px -16px;border-radius:0;border-left:none;border-right:none}
+  .terminal pre{font-size:.72rem;padding:14px 16px;line-height:1.65;-webkit-overflow-scrolling:touch}
+  .terminal .copy-btn{font-size:.55rem;padding:4px 8px}
+  .terminal-bar{padding:8px 14px}
+  .terminal-bar .d{width:7px;height:7px}
+  .terminal-bar .label,.terminal-bar .terminal-title{font-size:.58rem}
+
+  /* Prompt examples */
+  .prompt-ex{font-size:.76rem;padding:12px 16px;margin:14px -16px;border-radius:0;border-left:3px solid var(--green);border-right:none}
+
+  /* Callouts */
+  .callout{padding:16px 18px;margin:18px -8px;border-radius:8px}
+  .callout p{font-size:.9rem}
+
+  /* Comparisons */
+  .comp-bad,.comp-good{padding:14px 16px;font-size:.85rem}
+
+  /* Principles */
+  .principles{margin:14px 0}
+  .principle{padding:14px 0;gap:10px}
+  .principle .pnum{font-size:1rem;width:20px}
+  .principle .ptxt{font-size:.9rem}
+
+  /* Tables */
+  table{font-size:.8rem}
+  th{padding:8px 12px;font-size:.58rem}
+  td{padding:8px 12px;font-size:.82rem}
+  th:first-child,td:first-child{padding-left:16px}
+  th:last-child,td:last-child{padding-right:16px}
+  .table-wrap{margin:16px -16px;border-radius:0;border-left:none;border-right:none;overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+  /* Grids */
+  .env-grid,.idea-grid{grid-template-columns:1fr}
+  .env-grid{gap:8px}
+  .idea-grid{gap:10px}
+  .idea-card{padding:16px}
+  .env-card{padding:14px}
+
+  /* Flow */
+  .flow{gap:0;margin:16px 0}
+  .flow-step{padding:8px 14px;font-size:.72rem;width:100%;text-align:center}
+  .flow-arrow{padding:2px 0;font-size:.85rem}
+
+  /* Kbd */
+  kbd{font-size:.68rem;padding:1px 5px}
+
+  /* Checklist */
+  .checklist li{padding:6px 0 6px 28px;font-size:.9rem}
+  .checklist input[type=checkbox]{width:16px;height:16px;top:8px}
+
+  /* Footer */
+  footer{padding:40px 16px 24px}
+  footer .flogo{font-size:1rem}
+  footer p{font-size:.78rem}
+}
+
+/* ─── Small mobile (≤380px) ─── */
+@media(max-width:380px){
+  .hero h1{font-size:2rem}
+  .chapter-num{font-size:1.3rem;min-width:30px}
+  .chapter-title{font-size:1.05rem}
+  .terminal pre{font-size:.66rem}
+  table{font-size:.74rem}
+  th,td{padding:6px 10px}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<nav id="mainNav">
+  <div class="brand">Vibe<em>labs</em></div>
+  <button class="nav-toggle" id="navToggle">menu</button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#c0">Philosophy</a></li>
+    <li><a href="#c1">Install</a></li>
+    <li><a href="#c2">Start</a></li>
+    <li><a href="#c3">Prompting</a></li>
+    <li><a href="#c4">Context</a></li>
+    <li><a href="#c5">Plan</a></li>
+    <li><a href="#c6">Checkpoints</a></li>
+    <li><a href="#c7">Deploy</a></li>
+    <li><a href="#c8">Beyond</a></li>
+    <li><a href="#c9">Surfaces</a></li>
+    <li><a href="#c10">Advanced</a></li>
+    <li><a href="#c11">Tips</a></li>
+  </ul>
+</nav>
+
+<div class="minimap" id="minimap"></div>
+
+<div class="wrap">
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-visual">
+    <div class="hv-window">
+      <div class="hv-bar"><div class="hv-dot"></div><div class="hv-dot"></div><div class="hv-dot"></div></div>
+      <div class="hv-lines">
+        <div class="hv-line"></div>
+        <div class="hv-line"></div>
+        <div class="hv-line"></div>
+        <div class="hv-line"></div>
+        <div class="hv-line"></div>
+        <div class="hv-line"></div>
+        <div class="hv-line"></div>
+        <div class="hv-cursor"></div>
+      </div>
+    </div>
+  </div>
+  <div class="eyebrow">Claude Code Workshop</div>
+  <h1>Claude Code<br><em>Kurs</em></h1>
+  <div class="sub">Taught by Simon @ Vibelabs — Ruseløkkveien 28, Oslo</div>
+  <div class="manifesto">You don't need to be a programmer to use Claude Code. Our method is plain English and good questions — and that's what this guide will teach you.</div>
+  <div class="scroll-cue"><span></span>scroll</div>
+</section>
+
+<!-- 00 PHILOSOPHY -->
+<div class="chapter open reveal" id="c0" data-num="00">
+  <div class="chapter-head"><div class="chapter-num">00</div><div class="chapter-title">The Philosophy</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <p>Before we touch the terminal, understand this:</p>
+    <div class="principles">
+      <div class="principle"><div class="pnum">1</div><div class="ptxt"><strong>You don't need to be technical.</strong> Plain English and good questions are the method.</div></div>
+      <div class="principle"><div class="pnum">2</div><div class="ptxt"><strong>Ask questions, don't give orders.</strong> The Socratic method produces better results than specific commands.</div></div>
+      <div class="principle"><div class="pnum">3</div><div class="ptxt"><strong>Add context.</strong> The more context Claude has — files, research, your vision — the better the output.</div></div>
+      <div class="principle"><div class="pnum">4</div><div class="ptxt"><strong>Let it research.</strong> Don't just have Claude generate — have it find and learn from real human content first.</div></div>
+      <div class="principle"><div class="pnum">5</div><div class="ptxt"><strong>Use Plan Mode for big changes.</strong> Think before you build.</div></div>
+      <div class="principle"><div class="pnum">6</div><div class="ptxt"><strong>Use multiple terminals.</strong> Run research in one terminal, build in another. Work in parallel for faster results.</div></div>
+    </div>
+    <div class="callout insight" data-label="Why this matters">
+      <p>If you just ask Claude to write an article about Alzheimer's, it generates something. But if you send it out to find human research, save it, reference it — then have it write the article grounded in that research — you get something fundamentally different. Grounded in truth, built on human understanding.</p>
+    </div>
+  </div></div>
+</div>
+
+<!-- 01 INSTALLATION -->
+<div class="chapter reveal" id="c1" data-num="01">
+  <div class="chapter-head"><div class="chapter-num">01</div><div class="chapter-title">Installation</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <h3>What you need</h3>
+    <ul class="checklist">
+      <li><input type="checkbox"> A Mac, Windows, or Linux machine (macOS 13+, Windows 10+ with WSL, or Ubuntu 20.04+)</li>
+      <li><input type="checkbox"> A Claude Pro or Max subscription — or an Anthropic Console account with billing enabled</li>
+      <li><input type="checkbox"> An internet connection</li>
+    </ul>
+    <p>That's it. You don't need to install Node.js, Python, or any developer tools. The native installer handles everything.</p>
+    <h3>Install Claude Code</h3>
+    <p>Open your terminal (Mac: search "Terminal" in Spotlight) and paste this:</p>
+    <div class="terminal"><div class="terminal-bar"><div class="d"></div><div class="d"></div><div class="d"></div><span class="label">Terminal — bash</span></div><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><span class="prompt">$ </span>curl -fsSL https://claude.ai/install.sh | bash</pre></div>
+    <p>On Windows, open PowerShell and run:</p>
+    <div class="terminal"><div class="terminal-bar"><div class="d"></div><div class="d"></div><div class="d"></div><span class="label">PowerShell</span></div><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><span class="prompt">PS&gt; </span>irm https://claude.ai/install.ps1 | iex</pre></div>
+    <p>After it installs, close and reopen your terminal, then verify:</p>
+    <div class="terminal"><div class="terminal-bar"><div class="d"></div><div class="d"></div><div class="d"></div><span class="label">Terminal</span></div><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><span class="prompt">$ </span>claude --version</pre></div>
+    <p>If you see a version number, you're good. If something goes wrong, run <kbd>claude doctor</kbd> — it diagnoses common issues automatically.</p>
+    <h3>Log in</h3>
+    <p>The first time you run claude, it will ask you to log in via your browser. Follow the link, authenticate with your Claude account, and you're in.</p>
+  </div></div>
+</div>
+
+<!-- 02 GETTING STARTED -->
+<div class="chapter reveal" id="c2" data-num="02">
+  <div class="chapter-head"><div class="chapter-num">02</div><div class="chapter-title">Getting Started</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <h3>Open a project folder</h3>
+    <ol><li>Create a folder on your machine for your project</li><li>Right-click the folder &rarr; New Terminal at Folder (Mac) or <kbd>cd</kbd> to it</li><li>In the terminal, type <kbd>claude</kbd> and press Enter</li><li>You now have a Claude Code session running inside that folder</li></ol>
+    <p>Everything Claude Code creates will live in this folder. It only has access to files inside it — so starting with an empty folder is safe.</p>
+    <h3>Your first prompt</h3>
+    <div class="prompt-ex">Make me a simple website that explains how to use Claude Code</div>
+    <p>Claude will create the files (e.g. index.html), and you can start iterating:</p>
+    <div class="prompt-ex">I'd like the background to have more animation</div>
+    <p>It updates the file. You've now replicated what V0 or Lovable does — but locally, with full control.</p>
+    <h3>Permission modes</h3>
+    <p>Press <kbd>Shift + Tab</kbd> to cycle through modes:</p>
+    <div class="table-wrap"><table><thead><tr><th>Mode</th><th>What it does</th></tr></thead><tbody>
+      <tr><td>Regular</td><td>Asks permission for every file change</td></tr>
+      <tr><td>Accept Edits</td><td>Auto-accepts file changes, still asks before running commands. Safe and recommended for daily use.</td></tr>
+      <tr><td>YOLO Mode</td><td>Auto-accepts everything, including running commands. Fast, but use with caution.</td></tr>
+    </tbody></table></div>
+    <p>There is also Plan Mode — see Part 5 for details.</p>
+    <h3>/init — Initialize project rules</h3>
+    <p>Once you've built something, type <kbd>/init</kbd> in the chat. Claude will:</p>
+    <ol><li>Read all your files</li><li>Create a <kbd>CLAUDE.md</kbd> file in your project folder</li><li>Write down what the project is about, its architecture, and key rules</li></ol>
+    <div class="callout insight" data-label="Why this matters"><p>Every time Claude starts a session, it reads CLAUDE.md first. It's your project's memory.</p></div>
+    <p>You can add rules to it by telling Claude:</p>
+    <div class="prompt-ex">Add to the CLAUDE.md that all text on the website must be in Norwegian and use klarsprak</div>
+    <p>You never edit CLAUDE.md yourself — you tell Claude to update it. Examples of useful rules:</p>
+    <ul><li>"Always ask for confirmation before deleting files"</li><li>"Never change the layout structure"</li><li>"All components should be in Norwegian"</li><li>"Use Tailwind CSS for styling"</li><li>"Run tests before committing"</li></ul>
+    <h3>/resume — Continue where you left off</h3>
+    <p>If you close the terminal and come back later, type <kbd>/resume</kbd> to get a list of your previous sessions. Pick one and continue from where you stopped.</p>
+    <p>Starting a new session is also fine — Claude will re-read CLAUDE.md and get up to speed.</p>
+  </div></div>
+</div>
+
+<!-- 03 PROMPTING -->
+<div class="chapter reveal" id="c3" data-num="03">
+  <div class="chapter-head"><div class="chapter-num">03</div><div class="chapter-title">How to Prompt Well</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <h3>The Socratic Method</h3>
+    <p>Instead of telling Claude exactly what to do, ask it questions.</p>
+    <div class="comparison">
+      <div class="comp-bad"><span class="comp-label">Bad</span><p>"Implement login on this website"</p></div>
+      <div class="comp-good"><span class="comp-label">Good</span><p>"What do you think would be the best way to implement a login functionality here?"</p></div>
+    </div>
+    <p>When you ask a question, Claude thinks more deeply. It asks you clarifying questions back:</p>
+    <ul><li>What's the use case?</li><li>How secure does it need to be?</li><li>Do you need a backend?</li></ul>
+    <p>You answer in plain language. Together you arrive at a much better solution than if you just said "add login."</p>
+    <p>The Socratic method: just keep asking until you and Claude have a common understanding of the problem.</p>
+    <p>When Claude gives you three options and you don't know which to pick:</p>
+    <div class="prompt-ex">Why do you recommend this one over the other two? Explain it to me as a normal person.</div>
+    <p>It will explain. You might realize the second option is actually better for your case. You learn, and the project improves.</p>
+    <h3>When you hit a bug</h3>
+    <ol><li>Tell Claude to fix it — let it try 2-3 times</li><li>Each failed attempt builds Claude's understanding of the problem</li><li>If it still can't solve it, try this:</li></ol>
+    <div class="prompt-ex">I'm 100% sure someone on the internet has had this problem before us. Search the web, find that person, find the solution, and bring it back.</div>
+    <p>This works the vast majority of the time. It's the same thing real programmers do — search Stack Overflow. Claude just does it for you.</p>
+    <h3>Keep prompts focused</h3>
+    <p>One task per prompt works better than cramming five things into one. If you want Claude to redesign the homepage AND add a contact form AND change the fonts — break that into three separate prompts. Claude does its best work when it can focus.</p>
+  </div></div>
+</div>
+
+<!-- 04 CONTEXT -->
+<div class="chapter reveal" id="c4" data-num="04">
+  <div class="chapter-head"><div class="chapter-num">04</div><div class="chapter-title">Context Engineering</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <p>This is what separates basic prompting from building real things.</p>
+    <h3>Local context: Drop files in the folder</h3>
+    <p>Anything you put in your project folder, Claude can read:</p>
+    <ul><li>PDFs</li><li>Excel sheets</li><li>Text files</li><li>Images</li><li>Any file format</li></ul>
+    <p>Example:</p>
+    <div class="prompt-ex">Update the website based on the brand guidelines PDF I dropped in the folder</div>
+    <div class="callout tip" data-label="Power move"><p>Drop 100 spreadsheets in there and say: <em>"Build me a dashboard that visualizes and lets me interact with all this data."</em> You can't do this in V0 (max 1-2 file uploads). Claude Code reads everything locally.</p></div>
+    <p>Pro tip: Use <kbd>@</kbd> to reference specific files in your prompt:</p>
+    <div class="prompt-ex">Look at @src/components/Header.jsx and improve the navigation</div>
+    <h3>Web research: Send agents out</h3>
+    <div class="prompt-ex">I want you to search the web to find as much information as possible about [topic]. Try to find the most popular tutorials with positive feedback. Find human-created content that other humans have validated. Also figure out what gaps my website has right now and make it more complete.</div>
+    <p>Claude will launch subagents — independent Claude instances that each go out on the web with their own mission. They search, evaluate, refine their search, and bring back results.</p>
+    <div class="prompt-ex">Compile all the research in a docs folder and save it</div>
+    <p>Now you have a <kbd>docs/</kbd> folder with structured research files that Claude can reference when building content.</p>
+    <h3>Advanced research loops</h3>
+    <div class="prompt-ex">When those agents return, analyze the information, find gaps, and send new agents to fill them. Do this three times.</div>
+    <p>This creates a research cycle that produces depth no single search could achieve.</p>
+    <div class="callout tip" data-label="Save credits"><p>Sending 4+ subagents burns more credits. Switch to a lighter model with <kbd>/model</kbd>. Use Opus for complex coding, Sonnet or Haiku for research.</p></div>
+    <h3>Using Claude in Chrome</h3>
+    <p>Install the Claude in Chrome extension from <strong>claude.ai/chrome</strong>. Then in Claude Code, use <kbd>/chrome</kbd> to enable it.</p>
+    <p>Now Claude can control your browser:</p>
+    <ul><li>Navigate to websites</li><li>Read content from pages you're logged into</li><li>Launch deep research on Gemini or Perplexity</li><li>Fill out forms</li></ul>
+    <div class="prompt-ex">Look at the context of this project, then go to Perplexity and Gemini and launch a deep research in both. Save the results to the docs folder.</div>
+  </div></div>
+</div>
+
+<!-- 05 PLAN MODE -->
+<div class="chapter reveal" id="c5" data-num="05">
+  <div class="chapter-head"><div class="chapter-num">05</div><div class="chapter-title">Plan Mode</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <p>Press <kbd>Shift + Tab</kbd> until you see Plan Mode, or type <kbd>/plan</kbd>. Now when you prompt:</p>
+    <div class="prompt-ex">Look over the website and see what can be improved</div>
+    <p>Instead of immediately changing files, Claude will:</p>
+    <ol><li>Analyze everything</li><li>Write a detailed plan (what to fix, what to improve, in what order)</li><li>Present it to you for approval</li><li>You can modify the plan or accept it</li><li>On accept, it executes everything at once</li></ol>
+    <p>When to use Plan Mode:</p>
+    <ul><li>Starting a new project</li><li>Making big changes</li><li>Any time you want to think before acting</li><li>When you want to understand what Claude will do before it does it</li></ul>
+    <div class="callout story" data-label="From the source"><p>The creators of Claude Code at Anthropic use Plan Mode for every feature, even small ones. It forces Claude to think more thoroughly.</p></div>
+  </div></div>
+</div>
+
+<!-- 06 CHECKPOINTS -->
+<div class="chapter reveal" id="c6" data-num="06">
+  <div class="chapter-head"><div class="chapter-num">06</div><div class="chapter-title">Checkpoints and Undo</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <p>Claude Code automatically saves your code state before each change. Think of it like automatic save points in a video game.</p>
+    <p>If Claude makes a change you don't like:</p>
+    <ul><li>Press <kbd>Esc</kbd> twice to rewind to the previous checkpoint</li><li>Or type <kbd>/rewind</kbd> to pick which checkpoint to go back to</li></ul>
+    <p>When you rewind, you can choose to restore:</p>
+    <ul><li>Just the code (keep the conversation going)</li><li>Just the conversation (keep the code changes)</li><li>Both</li></ul>
+    <div class="callout tip" data-label="Be bold"><p>This means you can be bold. Try wild ideas, break things, experiment — you can always go back.</p></div>
+    <h3>Git for permanent saves</h3>
+    <p>Checkpoints are temporary. For permanent version control, use Git:</p>
+    <div class="prompt-ex">Commit this with a descriptive message</div>
+    <p>Claude handles the git commands for you. Now you have a snapshot you can always return to.</p>
+  </div></div>
+</div>
+
+<!-- 07 DEPLOYMENT -->
+<div class="chapter reveal" id="c7" data-num="07">
+  <div class="chapter-head"><div class="chapter-num">07</div><div class="chapter-title">Deployment</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <h3>The flow</h3>
+    <div class="flow"><div class="flow-step">Claude Code</div><div class="flow-arrow">&rarr;</div><div class="flow-step">Git commit</div><div class="flow-arrow">&rarr;</div><div class="flow-step">GitHub</div><div class="flow-arrow">&rarr;</div><div class="flow-step">Vercel</div></div>
+    <p>Claude Code writes code in your local folder. Git commit saves a version. GitHub stores it in the cloud. Vercel detects new commits and auto-deploys your website.</p>
+    <div class="prompt-ex">Commit this and push to GitHub</div>
+    <p>Vercel detects the new commit and deploys automatically. 10 seconds later, your live website is updated.</p>
+    <div class="callout tip" data-label="Mobile testing"><p>Open your live Vercel URL on your phone. Make a change in Claude Code, commit, refresh your phone — instant feedback.</p></div>
+    <h3>Alternative platforms</h3>
+    <p>Claude Code is not tied to Vercel. You can deploy to Netlify, Cloudflare Pages, or anywhere. Just connect your GitHub repo to your preferred platform.</p>
+    <h3>Importing a V0 or Lovable project</h3>
+    <ol><li>Push it to GitHub from V0/Lovable (they support this)</li><li>In Claude Code, create a new folder</li><li>Open terminal in that folder</li><li>Run <kbd>git clone &lt;your-github-url&gt;</kbd></li><li>Type <kbd>claude</kbd> — you now have your V0 project in Claude Code</li></ol>
+    <p>You can now work on the same project from both V0 and Claude Code — they share the same Git repo. Use V0 for visual drag-and-drop changes, Claude Code for the heavy lifting.</p>
+  </div></div>
+</div>
+
+<!-- 08 BEYOND -->
+<div class="chapter reveal" id="c8" data-num="08">
+  <div class="chapter-head"><div class="chapter-num">08</div><div class="chapter-title">Beyond Websites</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <p>Claude Code isn't just for websites. It runs on your computer and can:</p>
+    <ul><li>Read and process spreadsheets</li><li>Send emails (with confirmation rules in CLAUDE.md)</li><li>Connect to APIs</li><li>Build command-line tools</li><li>Transcribe audio files</li><li>Automate repetitive tasks</li><li>Organize files and folders</li><li>Process images</li></ul>
+    <div class="callout story" data-label="Real example"><p>During a strategy meeting, we had Claude Code listening, and by the end of the meeting it had built a full CRM connected to our email and calendar. It went through all companies we'd talked to, imported them into the pipeline, added contacts and notes — work that would have taken hours.</p></div>
+    <p>Another example: Got 200 invoices as PDFs? Drop them in a folder and tell Claude to extract all the data into a spreadsheet.</p>
+  </div></div>
+</div>
+
+<!-- 09 SURFACES -->
+<div class="chapter reveal" id="c9" data-num="09">
+  <div class="chapter-head"><div class="chapter-num">09</div><div class="chapter-title">Where Claude Code Runs</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <p>Claude Code isn't just a terminal tool anymore. You can use it in multiple environments:</p>
+    <div class="env-grid">
+      <div class="env-card"><div class="ename">Terminal</div><div class="edesc">Full power, deep coding sessions</div></div>
+      <div class="env-card"><div class="ename">VS Code / Cursor</div><div class="edesc">See changes as visual diffs in your editor</div></div>
+      <div class="env-card"><div class="ename">Desktop App</div><div class="edesc">Quick access outside your IDE</div></div>
+      <div class="env-card"><div class="ename">Web (claude.ai)</div><div class="edesc">Kick off tasks from your browser</div></div>
+      <div class="env-card"><div class="ename">iOS App</div><div class="edesc">Start a task on the go, finish in terminal</div></div>
+    </div>
+    <div class="callout insight" data-label="Key insight"><p>Sessions aren't tied to one surface. You can start a task on your phone, then pick it up in the terminal with <kbd>/teleport</kbd>. All your CLAUDE.md files, settings, and MCP servers work across all of them.</p></div>
+  </div></div>
+</div>
+
+<!-- 10 ADVANCED -->
+<div class="chapter reveal" id="c10" data-num="10">
+  <div class="chapter-head"><div class="chapter-num">10</div><div class="chapter-title">Advanced Features</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <p>These features are optional but unlock serious power once you're comfortable with the basics.</p>
+    <h3>Custom slash commands</h3>
+    <p>Create reusable prompts that you can trigger with /your-command-name.</p>
+    <ol><li>Create a folder: <kbd>.claude/commands/</kbd> in your project</li><li>Add a markdown file, e.g., review.md:</li></ol>
+    <div class="terminal"><div class="terminal-bar"><div class="d"></div><div class="d"></div><div class="d"></div><span class="label">.claude/commands/review.md</span></div><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><span class="comment"># review.md</span>
+Review the current codebase for:
+1. Code quality issues
+2. Performance problems
+3. Accessibility concerns
+
+Give me a prioritized list of improvements.</pre></div>
+    <p>Now in Claude Code, type <kbd>/review</kbd> and it runs that prompt.</p>
+    <p>Parameterized commands work too:</p>
+    <div class="terminal"><div class="terminal-bar"><div class="d"></div><div class="d"></div><div class="d"></div><span class="label">fix-issue.md</span></div><button class="copy-btn" onclick="copyCode(this)">copy</button><pre>Fix issue #$ARGUMENTS following our coding standards</pre></div>
+    <p>Usage: <kbd>/fix-issue 42</kbd> — Claude reads the issue and fixes it.</p>
+    <h3>MCP Servers — Connect to external tools</h3>
+    <p>MCP (Model Context Protocol) lets Claude Code talk to external services. Think of it as giving Claude superpowers beyond your local folder.</p>
+    <div class="terminal"><div class="terminal-bar"><div class="d"></div><div class="d"></div><div class="d"></div><span class="label">Terminal</span></div><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><span class="prompt">$ </span>claude mcp add github -- npx -y @modelcontextprotocol/server-github</pre></div>
+    <p>Now Claude can read your GitHub issues, create pull requests, and more — directly from the terminal.</p>
+    <p>Popular MCP servers include:</p>
+    <ul><li><strong>GitHub</strong> — issues, PRs, repos</li><li><strong>Playwright</strong> — browser automation and testing</li><li><strong>PostgreSQL</strong> — query databases</li><li><strong>Slack</strong> — read and post messages</li><li><strong>Linear</strong> — project management</li></ul>
+    <h3>Hooks — Automatic behaviors</h3>
+    <p>Hooks run shell commands automatically when Claude does certain things:</p>
+    <ul><li>Auto-format code after every file edit</li><li>Run linting before every commit</li><li>Run tests after code changes</li></ul>
+    <p>You configure hooks in your <kbd>settings.json</kbd> — or just ask Claude to set them up for you.</p>
+    <h3>Plugins — Bundle and share</h3>
+    <p>Plugins package slash commands, subagents, MCP servers, and hooks into a single installable unit. Think of them as "starter kits" for specific workflows.</p>
+    <p>Install plugins with <kbd>/plugin</kbd> in Claude Code, or browse community marketplaces for ready-made setups.</p>
+  </div></div>
+</div>
+
+<!-- 11 TIPS -->
+<div class="chapter reveal" id="c11" data-num="11">
+  <div class="chapter-head"><div class="chapter-num">11</div><div class="chapter-title">Tips and Shortcuts</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <h3>Terminal shortcuts</h3>
+    <div class="table-wrap"><table><thead><tr><th>Action</th><th>Shortcut</th></tr></thead><tbody>
+      <tr><td>Paste text</td><td><kbd>Cmd + V</kbd></td></tr>
+      <tr><td>Paste a screenshot</td><td><kbd>Ctrl + V</kbd></td></tr>
+      <tr><td>Clear the input</td><td><kbd>Ctrl + C</kbd></td></tr>
+      <tr><td>Cycle previous prompts</td><td><kbd>Arrow Up</kbd></td></tr>
+      <tr><td>Interrupt Claude</td><td><kbd>Escape</kbd></td></tr>
+      <tr><td>Rewind checkpoint</td><td><kbd>Escape</kbd> twice</td></tr>
+      <tr><td>Toggle thinking</td><td><kbd>Option + T</kbd> (run <kbd>/terminal-setup</kbd> first)</td></tr>
+      <tr><td>Switch mode (Plan/Auto)</td><td><kbd>Shift + Tab</kbd></td></tr>
+      <tr><td>Background a command</td><td><kbd>Ctrl + B</kbd></td></tr>
+      <tr><td>Reference a file</td><td><kbd>@filename</kbd></td></tr>
+    </tbody></table></div>
+    <h3>Useful commands</h3>
+    <div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+      <tr><td>claude</td><td>Start a Claude Code session in the current folder</td></tr>
+      <tr><td>/init</td><td>Initialize project rules (creates CLAUDE.md)</td></tr>
+      <tr><td>/resume</td><td>Continue a previous session</td></tr>
+      <tr><td>/plan</td><td>Switch to plan mode</td></tr>
+      <tr><td>/model</td><td>Switch between Claude models</td></tr>
+      <tr><td>/chrome</td><td>Enable Chrome browser control</td></tr>
+      <tr><td>/rewind</td><td>Go back to a previous checkpoint</td></tr>
+      <tr><td>/help</td><td>Show all available commands</td></tr>
+      <tr><td>/doctor</td><td>Diagnose installation issues</td></tr>
+      <tr><td>/config</td><td>Adjust settings</td></tr>
+      <tr><td>/plugin</td><td>Browse and install plugins</td></tr>
+      <tr><td>Shift + Tab</td><td>Cycle permission modes</td></tr>
+    </tbody></table></div>
+    <h3>Credit-saving tips</h3>
+    <ul><li>Use Sonnet or Haiku for simple tasks and research — switch with <kbd>/model</kbd></li><li>Use Plan Mode to avoid wasted iterations</li><li>Keep prompts focused — one task at a time</li><li>Use CLAUDE.md rules to prevent Claude from doing unnecessary work</li><li>Close sessions when you're done to avoid idle usage</li></ul>
+  </div></div>
+</div>
+
+<!-- WHAT TO BUILD -->
+<div class="chapter open reveal" id="c12" data-num="&#8594;">
+  <div class="chapter-head"><div class="chapter-num">&rarr;</div><div class="chapter-title">What to Build First</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <p>Not sure where to start? Here are some ideas for your first Claude Code project:</p>
+    <div class="idea-grid">
+      <div class="idea-card"><div class="iname">Portfolio website</div></div>
+      <div class="idea-card"><div class="iname">Business landing page</div></div>
+      <div class="idea-card"><div class="iname">Data dashboard</div></div>
+      <div class="idea-card"><div class="iname">Invoice processor</div></div>
+      <div class="idea-card"><div class="iname">Chrome extension</div></div>
+      <div class="idea-card"><div class="iname">Weekly automation</div></div>
+    </div>
+    <p>Remember: start simple, iterate, and let Claude teach you along the way. The best way to learn is to build something you actually need.</p>
+  </div></div>
+</div>
+
+<!-- BONUS: DOCUMENT SKILLS -->
+<div class="chapter reveal" id="c13" data-num="&#9733;">
+  <div class="chapter-head"><div class="chapter-num">&#9733;</div><div class="chapter-title">Bonus: Document Skills</div><div class="chapter-chevron">&#9662;</div></div>
+  <div class="chapter-body"><div class="chapter-inner">
+    <p>Claude Code isn't just for building websites. It has built-in skills for working with documents, spreadsheets, and presentations — no coding required.</p>
+
+    <h3>Built-in document skills</h3>
+    <p>These skills activate automatically when you work with the relevant file types. Just ask Claude naturally:</p>
+
+    <div class="idea-grid">
+      <div class="idea-card" style="text-align:left;padding:20px">
+        <div class="iname" style="margin-bottom:8px">/docx</div>
+        <p style="font-size:.82rem;color:var(--text-dim);margin:0;line-height:1.5">Create and edit Word documents. Tables of contents, headings, tracked changes, comments. Professional formatting out of the box.</p>
+      </div>
+      <div class="idea-card" style="text-align:left;padding:20px">
+        <div class="iname" style="margin-bottom:8px">/xlsx</div>
+        <p style="font-size:.82rem;color:var(--text-dim);margin:0;line-height:1.5">Build spreadsheets with formulas, formatting, charts, and data analysis. Financial models, reports, data cleanup.</p>
+      </div>
+      <div class="idea-card" style="text-align:left;padding:20px">
+        <div class="iname" style="margin-bottom:8px">/pptx</div>
+        <p style="font-size:.82rem;color:var(--text-dim);margin:0;line-height:1.5">Create presentations from scratch or templates. Speaker notes, professional layouts, 15+ color palettes.</p>
+      </div>
+      <div class="idea-card" style="text-align:left;padding:20px">
+        <div class="iname" style="margin-bottom:8px">/pdf</div>
+        <p style="font-size:.82rem;color:var(--text-dim);margin:0;line-height:1.5">Extract text and tables, merge and split documents, fill forms, add watermarks. OCR for scanned documents.</p>
+      </div>
+    </div>
+
+    <div class="callout tip" data-label="Automatic"><p>You don't need to type the skill name. Just say "create a presentation from this report" and Claude activates the right skill automatically.</p></div>
+
+    <h3>Example prompts</h3>
+    <div class="terminal"><div class="terminal-bar"><div class="d"></div><div class="d"></div><div class="d"></div><span class="terminal-title">Document work</span></div><pre><code><span style="color:#89b4fa">❯</span> Sammenlign disse to kontraktene og list opp forskjellene i en tabell
+
+<span style="color:#89b4fa">❯</span> Analyser salgsdata.xlsx og lag en kvartalsrapport med trender og grafer
+
+<span style="color:#89b4fa">❯</span> Lag en styrepresentasjon basert på Q3-rapporten med 12 slides
+
+<span style="color:#89b4fa">❯</span> Gå gjennom alle kvitteringer i /utgifter og lag en kategorisert oversikt</code></pre></div>
+
+    <h3>Useful commands you should know</h3>
+    <table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+      <tr><td><kbd>/clear</kbd></td><td>Reset conversation — do this between unrelated tasks</td></tr>
+      <tr><td><kbd>/compact</kbd></td><td>Summarize conversation to free up context space</td></tr>
+      <tr><td><kbd>/cost</kbd></td><td>See how many tokens and credits you've used</td></tr>
+      <tr><td><kbd>/model</kbd></td><td>Switch AI model — use Haiku for simple tasks to save credits</td></tr>
+      <tr><td><kbd>/init</kbd></td><td>Create a CLAUDE.md project memory file</td></tr>
+      <tr><td><kbd>/resume</kbd></td><td>Continue a previous session where you left off</td></tr>
+    </tbody></table>
+
+    <div class="callout insight" data-label="Pro tip"><p>Use <kbd>/clear</kbd> between different tasks. Claude has limited context — a fresh start gives better results than a cluttered conversation.</p></div>
+
+  </div></div>
+</div>
+
+<footer>
+  <div class="flogo">Vibe<em>labs</em></div>
+  <p>Norway's largest vibecoding community. Join us at <a href="https://vibelabs.no" target="_blank">vibelabs.no</a></p>
+</footer>
+
+</div><!-- .wrap -->
+
+<script>
+(()=>{
+  // ─── Scroll progress ───
+  const prog=document.getElementById('progress');
+  const nav=document.getElementById('mainNav');
+
+  // ─── Chapters: expand/collapse with measured height ───
+  document.querySelectorAll('.chapter').forEach(ch=>{
+    const head=ch.querySelector('.chapter-head');
+    const body=ch.querySelector('.chapter-body');
+    const inner=ch.querySelector('.chapter-inner');
+    if(ch.classList.contains('open')){body.style.height=inner.offsetHeight+'px'}
+    head.addEventListener('click',()=>{
+      if(ch.classList.contains('open')){
+        body.style.height=inner.offsetHeight+'px';
+        requestAnimationFrame(()=>{body.style.height='0'});
+        ch.classList.remove('open');
+      }else{
+        const h=inner.offsetHeight;
+        body.style.height='0';
+        requestAnimationFrame(()=>{body.style.height=h+'px'});
+        ch.classList.add('open');
+        body.addEventListener('transitionend',()=>{if(ch.classList.contains('open'))body.style.height='auto'},{once:true});
+      }
+    });
+  });
+
+  // ─── Navigate to chapter: expand if collapsed, then scroll ───
+  function goToChapter(id){
+    const ch=document.getElementById(id);
+    if(!ch)return;
+    // Expand if collapsed
+    if(!ch.classList.contains('open')){
+      const body=ch.querySelector('.chapter-body');
+      const inner=ch.querySelector('.chapter-inner');
+      if(body&&inner){
+        const h=inner.offsetHeight;
+        body.style.height='0';
+        requestAnimationFrame(()=>{body.style.height=h+'px'});
+        ch.classList.add('open');
+        body.addEventListener('transitionend',()=>{if(ch.classList.contains('open'))body.style.height='auto'},{once:true});
+      }
+    }
+    // Scroll to chapter with offset for fixed nav
+    setTimeout(()=>{
+      const y=ch.getBoundingClientRect().top+window.scrollY-70;
+      window.scrollTo({top:y,behavior:'smooth'});
+    },50);
+  }
+
+  // ─── Minimap with permanent labels ───
+  const mm=document.getElementById('minimap');
+  const chapters=[...document.querySelectorAll('.chapter')];
+  const sData=chapters.map(c=>({id:c.id,label:c.querySelector('.chapter-title').textContent}));
+  sData.forEach(s=>{
+    const item=document.createElement('div');
+    item.className='minimap-item';
+    const pip=document.createElement('div');
+    pip.className='pip';
+    const label=document.createElement('div');
+    label.className='pip-label';
+    label.textContent=s.label;
+    item.appendChild(label);
+    item.appendChild(pip);
+    item.addEventListener('click',()=>goToChapter(s.id));
+    mm.appendChild(item);
+  });
+  const mmItems=[...mm.querySelectorAll('.minimap-item')];
+
+  // ─── Nav links: intercept and use goToChapter ───
+  const navLinks=document.querySelectorAll('.nav-links a');
+  navLinks.forEach(a=>{
+    a.addEventListener('click',(e)=>{
+      e.preventDefault();
+      const id=a.getAttribute('href').replace('#','');
+      goToChapter(id);
+    });
+  });
+
+  // ─── Scroll handler ───
+  let ticking=false;
+  window.addEventListener('scroll',()=>{
+    if(!ticking){requestAnimationFrame(()=>{
+      const st=window.scrollY;
+      const dh=document.documentElement.scrollHeight-window.innerHeight;
+      prog.style.width=(dh>0?(st/dh)*100:0)+'%';
+      nav.classList.toggle('scrolled',st>40);
+      // active section
+      let cur='';
+      const pos=st+window.innerHeight*.3;
+      sData.forEach((s,i)=>{const el=document.getElementById(s.id);if(el&&el.offsetTop<=pos)cur=s.id});
+      mmItems.forEach((item,i)=>item.classList.toggle('active',sData[i].id===cur));
+      navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+      ticking=false;
+    });ticking=true}
+  });
+
+  // ─── Mobile nav ───
+  const toggle=document.getElementById('navToggle');
+  const links=document.getElementById('navLinks');
+  toggle.addEventListener('click',()=>{
+    links.classList.toggle('open');
+    const isOpen=links.classList.contains('open');
+    toggle.textContent=isOpen?'✕':'menu';
+    document.body.style.overflow=isOpen?'hidden':'';
+  });
+  links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+    links.classList.remove('open');
+    toggle.textContent='menu';
+    document.body.style.overflow='';
+  }));
+
+  // ─── Checklist ───
+  document.querySelectorAll('.checklist input').forEach(cb=>{
+    cb.addEventListener('change',()=>{cb.parentElement.classList.toggle('checked',cb.checked)});
+  });
+})();
+
+// ─── Copy button ───
+function copyCode(btn){
+  const pre=btn.parentElement.querySelector('pre');
+  const text=pre.textContent.replace(/^\$\s|^PS>\s/gm,'');
+  navigator.clipboard.writeText(text.trim()).then(()=>{
+    btn.textContent='copied!';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='copy';btn.classList.remove('copied')},2000);
+  });
+}
+</script>
+</body>
+</html>
