@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Claude Code Kurs — Vibelabs</title>
 <meta name="description" content="The complete Claude Code workshop guide by Simon at Vibelabs, Oslo. Plain English. Good questions. Real results.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;0,9..144,900;1,9..144,400&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,800;0,9..144,900;1,9..144,400&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -43,6 +43,27 @@
 }
 
 html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+
+/* ─── Skip link (accessibility) ─── */
+.skip-link{
+  position:absolute;top:-100%;left:16px;z-index:9999;
+  background:var(--accent);color:#fff;padding:8px 16px;border-radius:0 0 6px 6px;
+  font-family:var(--font-body);font-size:.85rem;font-weight:600;text-decoration:none;
+  transition:top .2s;
+}
+.skip-link:focus{top:0}
+
+/* ─── Focus visible (accessibility) ─── */
+:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;
+}
+a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
+
+/* ─── Reduced motion (accessibility) ─── */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}
+}
 body{
   font-family:var(--font-body);
   background:var(--bg);
@@ -50,6 +71,7 @@ body{
   font-size:16.5px;
   line-height:1.75;
   overflow-x:hidden;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
 }
 body::before{
   content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
@@ -336,6 +358,9 @@ tr:hover td{background:rgba(67,56,202,.02)}
 }
 .idea-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(67,56,202,.1)}
 .idea-card .iname{font-family:var(--font-display);font-weight:600;font-size:.9rem;color:var(--text)}
+.idea-card.skill-card{text-align:left;padding:20px}
+.idea-card.skill-card .iname{margin-bottom:8px}
+.idea-card.skill-card .skill-desc{font-size:.82rem;color:var(--text-dim);margin:0;line-height:1.5}
 
 /* ─── Footer ─── */
 footer{padding:60px 0 32px;border-top:1px solid var(--border);text-align:center}
@@ -394,7 +419,7 @@ footer a:hover{text-decoration:underline}
   nav{padding:0 16px;height:52px}
   .brand{font-size:.88rem}
   .nav-toggle{font-size:.72rem;padding:6px 12px}
-  .nav-links.open{padding:12px 16px;top:52px;height:calc(100dvh - 52px);height:calc(100vh - 52px)}
+  .nav-links.open{padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));top:52px;height:calc(100dvh - 52px);height:calc(100vh - 52px)}
   .nav-links.open a{font-size:.9rem;padding:13px 14px}
   #progress{height:2px}
 
@@ -477,11 +502,13 @@ footer a:hover{text-decoration:underline}
 </head>
 <body>
 
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
 <div id="progress"></div>
 
 <nav id="mainNav">
   <div class="brand">Vibe<em>labs</em></div>
-  <button class="nav-toggle" id="navToggle">menu</button>
+  <button class="nav-toggle" id="navToggle" aria-controls="navLinks" aria-expanded="false" aria-label="Open menu">menu</button>
   <ul class="nav-links" id="navLinks">
     <li><a href="#c0">Philosophy</a></li>
     <li><a href="#c1">Install</a></li>
@@ -500,7 +527,7 @@ footer a:hover{text-decoration:underline}
 
 <div class="minimap" id="minimap"></div>
 
-<div class="wrap">
+<main id="main-content" class="wrap">
 
 <!-- HERO -->
 <section class="hero" id="hero">
@@ -551,9 +578,9 @@ footer a:hover{text-decoration:underline}
   <div class="chapter-body"><div class="chapter-inner">
     <h3>What you need</h3>
     <ul class="checklist">
-      <li><input type="checkbox"> A Mac, Windows, or Linux machine (macOS 13+, Windows 10+ with WSL, or Ubuntu 20.04+)</li>
-      <li><input type="checkbox"> A Claude Pro or Max subscription — or an Anthropic Console account with billing enabled</li>
-      <li><input type="checkbox"> An internet connection</li>
+      <li><label><input type="checkbox"> A Mac, Windows, or Linux machine (macOS 13+, Windows 10+ with WSL, or Ubuntu 20.04+)</label></li>
+      <li><label><input type="checkbox"> A Claude Pro or Max subscription — or an Anthropic Console account with billing enabled</label></li>
+      <li><label><input type="checkbox"> An internet connection</label></li>
     </ul>
     <p>That's it. You don't need to install Node.js, Python, or any developer tools. The native installer handles everything.</p>
     <h3>Install Claude Code</h3>
@@ -563,7 +590,7 @@ footer a:hover{text-decoration:underline}
     <div class="terminal"><div class="terminal-bar"><div class="d"></div><div class="d"></div><div class="d"></div><span class="label">PowerShell</span></div><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><span class="prompt">PS&gt; </span>irm https://claude.ai/install.ps1 | iex</pre></div>
     <p>After it installs, close and reopen your terminal, then verify:</p>
     <div class="terminal"><div class="terminal-bar"><div class="d"></div><div class="d"></div><div class="d"></div><span class="label">Terminal</span></div><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><span class="prompt">$ </span>claude --version</pre></div>
-    <p>If you see a version number, you're good. If something goes wrong, run <kbd>claude doctor</kbd> — it diagnoses common issues automatically.</p>
+    <p>If you see a version number, you're good. If something goes wrong, run <kbd>/doctor</kbd> — it diagnoses common issues automatically.</p>
     <h3>Log in</h3>
     <p>The first time you run claude, it will ask you to log in via your browser. Follow the link, authenticate with your Claude account, and you're in.</p>
   </div></div>
@@ -834,21 +861,21 @@ Give me a prioritized list of improvements.</pre></div>
     <p>These skills activate automatically when you work with the relevant file types. Just ask Claude naturally:</p>
 
     <div class="idea-grid">
-      <div class="idea-card" style="text-align:left;padding:20px">
-        <div class="iname" style="margin-bottom:8px">/docx</div>
-        <p style="font-size:.82rem;color:var(--text-dim);margin:0;line-height:1.5">Create and edit Word documents. Tables of contents, headings, tracked changes, comments. Professional formatting out of the box.</p>
+      <div class="idea-card skill-card">
+        <div class="iname">/docx</div>
+        <p class="skill-desc">Create and edit Word documents. Tables of contents, headings, tracked changes, comments. Professional formatting out of the box.</p>
       </div>
-      <div class="idea-card" style="text-align:left;padding:20px">
-        <div class="iname" style="margin-bottom:8px">/xlsx</div>
-        <p style="font-size:.82rem;color:var(--text-dim);margin:0;line-height:1.5">Build spreadsheets with formulas, formatting, charts, and data analysis. Financial models, reports, data cleanup.</p>
+      <div class="idea-card skill-card">
+        <div class="iname">/xlsx</div>
+        <p class="skill-desc">Build spreadsheets with formulas, formatting, charts, and data analysis. Financial models, reports, data cleanup.</p>
       </div>
-      <div class="idea-card" style="text-align:left;padding:20px">
-        <div class="iname" style="margin-bottom:8px">/pptx</div>
-        <p style="font-size:.82rem;color:var(--text-dim);margin:0;line-height:1.5">Create presentations from scratch or templates. Speaker notes, professional layouts, 15+ color palettes.</p>
+      <div class="idea-card skill-card">
+        <div class="iname">/pptx</div>
+        <p class="skill-desc">Create presentations from scratch or templates. Speaker notes, professional layouts, 15+ color palettes.</p>
       </div>
-      <div class="idea-card" style="text-align:left;padding:20px">
-        <div class="iname" style="margin-bottom:8px">/pdf</div>
-        <p style="font-size:.82rem;color:var(--text-dim);margin:0;line-height:1.5">Extract text and tables, merge and split documents, fill forms, add watermarks. OCR for scanned documents.</p>
+      <div class="idea-card skill-card">
+        <div class="iname">/pdf</div>
+        <p class="skill-desc">Extract text and tables, merge and split documents, fill forms, add watermarks. OCR for scanned documents.</p>
       </div>
     </div>
 
@@ -864,14 +891,14 @@ Give me a prioritized list of improvements.</pre></div>
 <span style="color:#89b4fa">❯</span> Gå gjennom alle kvitteringer i /utgifter og lag en kategorisert oversikt</code></pre></div>
 
     <h3>Useful commands you should know</h3>
-    <table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
       <tr><td><kbd>/clear</kbd></td><td>Reset conversation — do this between unrelated tasks</td></tr>
       <tr><td><kbd>/compact</kbd></td><td>Summarize conversation to free up context space</td></tr>
       <tr><td><kbd>/cost</kbd></td><td>See how many tokens and credits you've used</td></tr>
       <tr><td><kbd>/model</kbd></td><td>Switch AI model — use Haiku for simple tasks to save credits</td></tr>
       <tr><td><kbd>/init</kbd></td><td>Create a CLAUDE.md project memory file</td></tr>
       <tr><td><kbd>/resume</kbd></td><td>Continue a previous session where you left off</td></tr>
-    </tbody></table>
+    </tbody></table></div>
 
     <div class="callout insight" data-label="Pro tip"><p>Use <kbd>/clear</kbd> between different tasks. Claude has limited context — a fresh start gives better results than a cluttered conversation.</p></div>
 
@@ -883,7 +910,7 @@ Give me a prioritized list of improvements.</pre></div>
   <p>Norway's largest vibecoding community. Join us at <a href="https://vibelabs.no" target="_blank">vibelabs.no</a></p>
 </footer>
 
-</div><!-- .wrap -->
+</main><!-- .wrap -->
 
 <script>
 (()=>{
@@ -891,25 +918,34 @@ Give me a prioritized list of improvements.</pre></div>
   const prog=document.getElementById('progress');
   const nav=document.getElementById('mainNav');
 
-  // ─── Chapters: expand/collapse with measured height ───
-  document.querySelectorAll('.chapter').forEach(ch=>{
+  // ─── Chapters: expand/collapse with measured height + aria ───
+  const allChapters=document.querySelectorAll('.chapter');
+  allChapters.forEach(ch=>{
     const head=ch.querySelector('.chapter-head');
     const body=ch.querySelector('.chapter-body');
     const inner=ch.querySelector('.chapter-inner');
+    // Set initial aria state
+    head.setAttribute('role','button');
+    head.setAttribute('tabindex','0');
+    head.setAttribute('aria-expanded',ch.classList.contains('open')?'true':'false');
     if(ch.classList.contains('open')){body.style.height=inner.offsetHeight+'px'}
-    head.addEventListener('click',()=>{
+    function toggleChapter(){
       if(ch.classList.contains('open')){
         body.style.height=inner.offsetHeight+'px';
         requestAnimationFrame(()=>{body.style.height='0'});
         ch.classList.remove('open');
+        head.setAttribute('aria-expanded','false');
       }else{
         const h=inner.offsetHeight;
         body.style.height='0';
         requestAnimationFrame(()=>{body.style.height=h+'px'});
         ch.classList.add('open');
+        head.setAttribute('aria-expanded','true');
         body.addEventListener('transitionend',()=>{if(ch.classList.contains('open'))body.style.height='auto'},{once:true});
       }
-    });
+    }
+    head.addEventListener('click',toggleChapter);
+    head.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleChapter()}});
   });
 
   // ─── Navigate to chapter: expand if collapsed, then scroll ───
@@ -920,14 +956,18 @@ Give me a prioritized list of improvements.</pre></div>
     if(!ch.classList.contains('open')){
       const body=ch.querySelector('.chapter-body');
       const inner=ch.querySelector('.chapter-inner');
+      const head=ch.querySelector('.chapter-head');
       if(body&&inner){
         const h=inner.offsetHeight;
         body.style.height='0';
         requestAnimationFrame(()=>{body.style.height=h+'px'});
         ch.classList.add('open');
+        if(head)head.setAttribute('aria-expanded','true');
         body.addEventListener('transitionend',()=>{if(ch.classList.contains('open'))body.style.height='auto'},{once:true});
       }
     }
+    // Update URL hash for shareable deep links
+    history.replaceState(null,null,'#'+id);
     // Scroll to chapter with offset for fixed nav
     setTimeout(()=>{
       const y=ch.getBoundingClientRect().top+window.scrollY-70;
@@ -954,18 +994,21 @@ Give me a prioritized list of improvements.</pre></div>
   });
   const mmItems=[...mm.querySelectorAll('.minimap-item')];
 
-  // ─── Nav links: intercept and use goToChapter ───
+  // ─── Nav links: intercept plain clicks, preserve Cmd+click ───
   const navLinks=document.querySelectorAll('.nav-links a');
   navLinks.forEach(a=>{
     a.addEventListener('click',(e)=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
       e.preventDefault();
       const id=a.getAttribute('href').replace('#','');
       goToChapter(id);
     });
   });
 
-  // ─── Scroll handler ───
+  // ─── Scroll handler (cached elements for perf) ───
   let ticking=false;
+  const sectionEls=sData.map(s=>document.getElementById(s.id));
+  const navHrefs=Array.from(navLinks).map(a=>a.getAttribute('href'));
   window.addEventListener('scroll',()=>{
     if(!ticking){requestAnimationFrame(()=>{
       const st=window.scrollY;
@@ -975,9 +1018,10 @@ Give me a prioritized list of improvements.</pre></div>
       // active section
       let cur='';
       const pos=st+window.innerHeight*.3;
-      sData.forEach((s,i)=>{const el=document.getElementById(s.id);if(el&&el.offsetTop<=pos)cur=s.id});
+      sData.forEach((s,i)=>{const el=sectionEls[i];if(el&&el.offsetTop<=pos)cur=s.id});
       mmItems.forEach((item,i)=>item.classList.toggle('active',sData[i].id===cur));
-      navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+      const curHash='#'+cur;
+      navLinks.forEach((a,i)=>a.classList.toggle('active',navHrefs[i]===curHash));
       ticking=false;
     });ticking=true}
   });
@@ -989,13 +1033,28 @@ Give me a prioritized list of improvements.</pre></div>
     links.classList.toggle('open');
     const isOpen=links.classList.contains('open');
     toggle.textContent=isOpen?'✕':'menu';
+    toggle.setAttribute('aria-expanded',isOpen?'true':'false');
+    toggle.setAttribute('aria-label',isOpen?'Close menu':'Open menu');
     document.body.style.overflow=isOpen?'hidden':'';
   });
   links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
     links.classList.remove('open');
     toggle.textContent='menu';
+    toggle.setAttribute('aria-expanded','false');
+    toggle.setAttribute('aria-label','Open menu');
     document.body.style.overflow='';
   }));
+  // Close menu on Escape key
+  document.addEventListener('keydown',(e)=>{
+    if(e.key==='Escape'&&links.classList.contains('open')){
+      links.classList.remove('open');
+      toggle.textContent='menu';
+      toggle.setAttribute('aria-expanded','false');
+      toggle.setAttribute('aria-label','Open menu');
+      document.body.style.overflow='';
+      toggle.focus();
+    }
+  });
 
   // ─── Checklist ───
   document.querySelectorAll('.checklist input').forEach(cb=>{

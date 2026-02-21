@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "name": "claude-code-kurs",
+  "buildCommand": null,
+  "outputDirectory": "."
+}
